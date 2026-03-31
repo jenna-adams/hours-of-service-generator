@@ -194,8 +194,16 @@
     }
     .result.show { display: block; }
 
+    .action-row {
+      display: flex;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+
     .download-btn {
-      width: 100%;
+      flex: 1;
+      margin-bottom: 0 !important;
+      width: auto;
       background: transparent;
       color: var(--success);
       border: 1px solid rgba(0,200,150,0.35);
@@ -213,6 +221,19 @@
     .download-btn:hover {
       background: rgba(0,200,150,0.08);
       border-color: var(--success);
+    }
+
+    .copy-btn {
+      color: var(--accent);
+      border-color: rgba(0,229,255,0.35);
+    }
+    .copy-btn:hover {
+      background: rgba(0,229,255,0.08) !important;
+      border-color: var(--accent) !important;
+    }
+    .copy-btn.copied {
+      color: var(--success);
+      border-color: rgba(0,200,150,0.35);
     }
 
     .preview-label {
@@ -295,7 +316,10 @@
       <button onclick="generate()">Generate JSON</button>
 
       <div class="result" id="result">
-        <button class="download-btn" onclick="download()">⬇ Download hours_of_service.json</button>
+        <div class="action-row">
+          <button class="download-btn" onclick="download()">⬇ Download JSON</button>
+          <button class="download-btn copy-btn" id="copyBtn" onclick="copyJSON()">⧉ Copy JSON</button>
+        </div>
         <div class="preview-label">Preview</div>
         <pre id="preview"></pre>
       </div>
@@ -356,6 +380,18 @@
       document.getElementById("preview").textContent = generatedJSON;
       document.getElementById("result").classList.add("show");
       document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function copyJSON() {
+      navigator.clipboard.writeText(generatedJSON).then(() => {
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "✓ Copied!";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = "⧉ Copy JSON";
+          btn.classList.remove("copied");
+        }, 2000);
+      });
     }
 
     function download() {
