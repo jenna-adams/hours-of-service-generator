@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hours of Service Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f14;
+      --panel: #13161e;
+      --border: #1f2533;
+      --accent: #00e5ff;
+      --accent2: #ff6b35;
+      --text: #c8d0e0;
+      --muted: #4a5568;
+      --success: #00c896;
+      --mono: 'Share Tech Mono', monospace;
+      --sans: 'Barlow', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,229,255,0.07) 0%, transparent 70%),
+        repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 39px, rgba(255,255,255,0,015) 40px),
+        repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 39px, rgba(255,255,255,0.015) 40px);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(0,229,255,0.06), 0 0 0 1px rgba(0,229,255,0.04);
+      animation: fadeUp 0.5s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .header {
+      padding: 1.5rem 2rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+    }
+
+    .header-tag {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: rgba(0,229,255,0.07);
+      padding: 0.2em 0.6em;
+      border: 1px solid rgba(0,229,255,0.2);
+      border-radius: 1px;
+    }
+
+    h1 {
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      font-weight: 400;
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
+
+    .body { padding: 1.8rem 2rem; }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 1.8rem;
+      line-height: 1.5;
+      font-weight: 300;
+    }
+
+    .field {
+      margin-bottom: 1.2rem;
+      animation: fadeUp 0.5s ease both;
+    }
+    .field:nth-child(1) { animation-delay: 0.05s }
+    .field:nth-child(2) { animation-delay: 0.10s }
+    .field:nth-child(3) { animation-delay: 0.15s }
+    .field:nth-child(4) { animation-delay: 0.20s }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.45rem;
+    }
+
+    .label-text {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .label-default {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    input[type="number"] {
+      width: 100%;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 1rem;
+      padding: 0.65rem 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -moz-appearance: textfield;
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+    input[type="number"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,229,255,0.08);
+    }
+    input[type="number"]::placeholder { color: var(--muted); }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1.6rem 0;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin-bottom: 1.4rem;
+    }
+    .status-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .status-badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--success);
+      background: rgba(0,200,150,0.08);
+      border: 1px solid rgba(0,200,150,0.25);
+      padding: 0.2em 0.6em;
+      border-radius: 1px;
+    }
+
+    button {
+      width: 100%;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 2px;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    button:hover { background: #33ecff; }
+    button:active { transform: scale(0.99); }
+
+    .result {
+      display: none;
+      margin-top: 1.4rem;
+    }
+    .result.show { display: block; }
+
+    .download-btn {
+      width: 100%;
+      background: transparent;
+      color: var(--success);
+      border: 1px solid rgba(0,200,150,0.35);
+      border-radius: 2px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.75rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      margin-bottom: 0.75rem;
+    }
+    .download-btn:hover {
+      background: rgba(0,200,150,0.08);
+      border-color: var(--success);
+    }
+
+    .preview-label {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    pre {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 1rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text);
+      overflow-x: auto;
+      line-height: 1.6;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    /* scrollbar */
+    pre::-webkit-scrollbar { width: 4px; height: 4px; }
+    pre::-webkit-scrollbar-track { background: transparent; }
+    pre::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <span class="header-tag">ELD</span>
+      <h1>Hours of Service</h1>
+    </div>
+    <div class="body">
+      <p class="subtitle">Enter hours for each category, or leave blank to use the default value.</p>
+
+      <div class="field">
+        <label>
+          <span class="label-text">Rest In</span>
+          <span class="label-default">default 8 hrs</span>
+        </label>
+        <input type="number" id="restIn" placeholder="8" min="0" step="0.5" />
+      </div>
+
+      <div class="field">
+        <label>
+          <span class="label-text">Driving Left</span>
+          <span class="label-default">default 11 hrs</span>
+        </label>
+        <input type="number" id="drivingLeft" placeholder="11" min="0" step="0.5" />
+      </div>
+
+      <div class="field">
+        <label>
+          <span class="label-text">Workday Left</span>
+          <span class="label-default">default 14 hrs</span>
+        </label>
+        <input type="number" id="workdayLeft" placeholder="14" min="0" step="0.5" />
+      </div>
+
+      <div class="field">
+        <label>
+          <span class="label-text">Cycle Left</span>
+          <span class="label-default">default 60 hrs</span>
+        </label>
+        <input type="number" id="cycleLeft" placeholder="60" min="0" step="0.5" />
+      </div>
+
+      <hr class="divider"/>
+
+      <div class="status-row">
+        <span class="status-label">Duty Status</span>
+        <span class="status-badge">ON DUTY</span>
+      </div>
+
+      <button onclick="generate()">Generate JSON</button>
+
+      <div class="result" id="result">
+        <button class="download-btn" onclick="download()">⬇ Download hours_of_service.json</button>
+        <div class="preview-label">Preview</div>
+        <pre id="preview"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let generatedJSON = "";
+
+    function val(id, def) {
+      const v = parseFloat(document.getElementById(id).value);
+      return isNaN(v) ? def : v;
+    }
+
+    function calculateFutureDateTime(hours) {
+      const now = new Date();
+      return new Date(now.getTime() + hours * 3600 * 1000).toISOString();
+    }
+
+    function generate() {
+      const restIn      = val("restIn", 8);
+      const drivingLeft = val("drivingLeft", 11);
+      const workdayLeft = val("workdayLeft", 14);
+      const cycleLeft   = val("cycleLeft", 60);
+
+      const hoursOfService = {
+        hours_of_service: [
+          {
+            value_type: "string",
+            value: "On",
+            label: "Duty Status"
+          },
+          {
+            value_type: "countdown",
+            value: calculateFutureDateTime(workdayLeft),
+            label: "Workday left"
+          },
+          {
+            value_type: "countdown",
+            value: calculateFutureDateTime(cycleLeft),
+            label: "Cycle left"
+          },
+          {
+            value_type: "countdown",
+            value: calculateFutureDateTime(restIn),
+            label: "Rest in",
+            limits_driving_range: true
+          },
+          {
+            value_type: "countdown",
+            value: calculateFutureDateTime(drivingLeft),
+            label: "Driving left"
+          }
+        ]
+      };
+
+      generatedJSON = JSON.stringify(hoursOfService, null, 3);
+      document.getElementById("preview").textContent = generatedJSON;
+      document.getElementById("result").classList.add("show");
+      document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function download() {
+      const blob = new Blob([generatedJSON], { type: "application/json" });
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement("a");
+      a.href     = url;
+      a.download = "hours_of_service.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
